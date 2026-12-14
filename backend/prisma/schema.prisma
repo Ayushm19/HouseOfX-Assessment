@@ -1,0 +1,55 @@
+generator client{
+  provider = "prisma-client-js"
+}
+
+model user{
+  id         Int        @id @default(automaticincrement())
+  email      String     @unique
+  name       String?
+  createdAt  DateTime   @default(now())
+  notifications Notification[]
+}
+
+model Notification {
+  id                Int        @id @default(automaticincrement())
+  userId            Int
+  recipent          String
+  message           String
+  PrimaryChannel    Channel 
+  fallbackChannel   Channel?
+  scheduleType      ScheduleTpe 
+  scheduleTime      DateTime?
+  status            NotificationStatus @deaful(PENDING)
+  createdAt         DateTime           @deafult(now())
+  updatedAt         DateTime           @updatedAt
+  attempts          DeliveryAttempt[]
+  user              User               @relation(fields :[userId], refrences: [id])
+}
+
+model DeliveryAttempt{
+  id               Int        @id @default(autoincrement())
+  notificationId   Int 
+  channelUsed      Channel
+  attemptedAt      DateTime   @default(now())
+  succeeded        Boolean
+  errorMessage     String?
+  notification     Notificartion  @relation(fields: [notificationId], refrences: [id])
+}
+
+enum Channel{
+  EMAIL 
+  SMS
+}
+
+enum ScheduleType {
+  ONCE
+  TIME 
+  DAILY 
+}
+
+enum NotificationStatus{
+  PENDING 
+  SENT 
+  FAILED 
+  CANCELED
+}
